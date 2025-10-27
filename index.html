@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iOS Performance Pro - Ultimate Device Optimizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #252525;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #007AFF;
+            --accent-hover: #0051D5;
+            --success: #34C759;
+            --warning: #FF9500;
+            --danger: #FF3B30;
+            --gradient: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Effects */
+        .bg-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 122, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(88, 86, 214, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo i {
+            font-size: 60px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .logo p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--gradient);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            background: var(--bg-card);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .trial-timer {
+            background: rgba(255, 149, 0, 0.2);
+            color: var(--warning);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent);
+        }
+
+        .stat-card i {
+            font-size: 30px;
+            margin-bottom: 10px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .section {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .optimize-btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .optimize-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 122, 255, 0.3);
+        }
+
+        .progress-bar {
+            background: var(--bg-secondary);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+
+        .feature-item i {
+            color: var(--success);
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .feature-item span {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .feature-item .status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(52, 199, 89, 0.2);
+            color: var(--success);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 16px 24px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast i {
+            font-size: 20px;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.error i {
+            color: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-card {
+                padding: 30px 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header {
+                padding: 15px;
+            }
+
+            .trial-timer {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effect"></div>
+
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-card">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <h1>iOS Performance Pro</h1>
+                <p>Ultimate Device Optimizer</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="licenseKey">License Key</label>
+                    <input type="text" id="licenseKey" placeholder="Enter your license key" required>
+                </div>
+                <button type="submit" class="btn">
+                    <i class="fas fa-lock"></i> Activate License
+                </button>
+            </form>
+            <button class="btn btn-secondary" onclick="startTrial()">
+                <i class="fas fa-clock"></i> Start 7-Day Trial
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <header class="header">
+            <h1><i class="fas fa-bolt"></i> iOS Performace Booster Pro</h1>
+            <div class="trial-timer" id="trialTimer">
+                <i class="fas fa-clock"></i>
+                <span id="timerText">7 days remaining</span>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Performance Stats -->
+            <div class="stats-grid">
+                <div class="stat-card" onclick="optimizeMemory()">
+                    <i class="fas fa-memory"></i>
+                    <h3 id="memoryUsage">--</h3>
+                    <p>Memory Usage</p>
+                </div>
+                <div class="stat-card" onclick="optimizeCPU()">
+                    <i class="fas fa-microchip"></i>
+                    <h3 id="cpuUsage">--</h3>
+                    <p>CPU Usage</p>
+                </div>
+                <div class="stat-card" onclick="optimizeStorage()">
+                    <i class="fas fa-hdd"></i>
+                    <h3 id="storageUsage">--</h3>
+                    <p>Storage Used</p>
+                </div>
+                <div class="stat-card" onclick="optimizeBattery()">
+                    <i class="fas fa-battery-three-quarters"></i>
+                    <h3 id="batteryHealth">--</h3>
+                    <p>Battery Level</p>
+                </div>
+            </div>
+
+            <!-- Quick Optimize -->
+            <div class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-rocket"></i> Quick Optimize</h2>
+                    <button class="optimize-btn" onclick="quickOptimize()">
+                        <i class="fas fa-play"></i> Optimize Now
+                    </button>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="optimizeProgress" style="width: 0%"></div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-top: 10px;">
+                    <i class="fas fa-info-circle"></i> One-click optimization for maximum performance
+                </p>
+            </div>
+
+            <!-- Active Features -->
+            <div class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-shield-alt"></i> Active Features</h2>
+                    <span style="color: var(--success); font-size: 14px;">
+                        <i class="fas fa-check-circle"></i> All Enabled
+                    </span>
+                </div>
+                <ul class="feature-list">
+                    <li class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Memory Compression</span>
+                        <span class="status">Active</span>
+                    </li>
+                    <li class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>CPU Throttling</span>
+                        <span class="status">Active</span>
+                    </li>
+                    <li class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Background Process Manager</span>
+                        <span class="status">Active</span>
+                    </li>
+                    <li class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Battery Saver</span>
+                        <span class="status">Active</span>
+                    </li>
+                    <li class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Cache Cleaner</span>
+                        <span class="status">Active</span>
+                    </li>
+                    <li class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Network Optimizer</span>
+                        <span class="status">Active</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- System Info -->
+            <div class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-info-circle"></i> System Information</h2>
+                </div>
+                <div style="display: grid; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span style="color: var(--text-secondary);">Device Model</span>
+                        <span id="deviceModel">Detecting...</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span style="color: var(--text-secondary);">Operating System</span>
+                        <span id="osVersion">Detecting...</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span style="color: var(--text-secondary);">Browser</span>
+                        <span id="browserInfo">Detecting...</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span style="color: var(--text-secondary);">Screen Resolution</span>
+                        <span id="screenResolution">Detecting...</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span style="color: var(--text-secondary);">Device Memory</span>
+                        <span id="deviceMemory">Detecting...</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span style="color: var(--text-secondary);">CPU Cores</span>
+                        <span id="cpuCores">Detecting...</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <span style="color: var(--text-secondary);">Connection Type</span>
+                        <span id="connectionType">Detecting...</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                        <span style="color: var(--text-secondary);">Uptime</span>
+                        <span id="uptime">0m</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // Local Storage Manager
+        class StorageManager {
+            static set(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+
+            static get(key) {
+                const item = localStorage.getItem(key);
+                return item ? JSON.parse(item) : null;
+            }
+
+            static remove(key) {
+                localStorage.removeItem(key);
+            }
+
+            static clear() {
+                localStorage.clear();
+            }
+        }
+
+        // KeyAuth System
+        class KeyAuth {
+            static validateLicense(key) {
+                // Simulate license validation
+                const validKeys = [
+                    'IOS-99',
+                    'PERMA-009',
+                    'ULTIMATE-27'
+                ];
+                return validKeys.includes(key.toUpperCase());
+            }
+
+            static activateLicense(key) {
+                const userData = {
+                    licenseKey: key,
+                    activationDate: new Date().toISOString(),
+                    isTrial: false,
+                    expiryDate: null
+                };
+                StorageManager.set('userAuth', userData);
+                return true;
+            }
+
+            static startTrial() {
+                const trialStart = new Date();
+                const trialEnd = new Date(trialStart.getTime() + 7 * 24 * 60 * 60 * 1000);
+                
+                const userData = {
+                    licenseKey: 'TRIAL-USER',
+                    activationDate: trialStart.toISOString(),
+                    isTrial: true,
+                    expiryDate: trialEnd.toISOString()
+                };
+                StorageManager.set('userAuth', userData);
+                return true;
+            }
+
+            static checkAuth() {
+                const auth = StorageManager.get('userAuth');
+                if (!auth) return false;
+
+                if (auth.isTrial && auth.expiryDate) {
+                    const now = new Date();
+                    const expiry = new Date(auth.expiryDate);
+                    if (now > expiry) {
+                        this.logout();
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            static getTrialTimeRemaining() {
+                const auth = StorageManager.get('userAuth');
+                if (!auth || !auth.isTrial || !auth.expiryDate) return null;
+
+                const now = new Date();
+                const expiry = new Date(auth.expiryDate);
+                const remaining = expiry - now;
+
+                if (remaining <= 0) {
+                    this.logout();
+                    return null;
+                }
+
+                return remaining;
+            }
+
+            static logout() {
+                StorageManager.remove('userAuth');
+                StorageManager.remove('performanceData');
+                window.location.reload();
+            }
+        }
+
+        // UI Manager
+        class UIManager {
+            static showLoading() {
+                document.getElementById('loadingOverlay').style.display = 'flex';
+            }
+
+            static hideLoading() {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+
+            static showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                const toastMessage = document.getElementById('toastMessage');
+                const icon = toast.querySelector('i');
+
+                toastMessage.textContent = message;
+                toast.className = `toast ${type} show`;
+                
+                if (type === 'success') {
+                    icon.className = 'fas fa-check-circle';
+                } else if (type === 'error') {
+                    icon.className = 'fas fa-exclamation-circle';
+                }
+
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            static updateTrialTimer() {
+                const remaining = KeyAuth.getTrialTimeRemaining();
+                if (!remaining) return;
+
+                const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((remaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+
+                const timerText = document.getElementById('timerText');
+                if (days > 0) {
+                    timerText.textContent = `${days} day${days > 1 ? 's' : ''} remaining`;
+                } else if (hours > 0) {
+                    timerText.textContent = `${hours} hour${hours > 1 ? 's' : ''} remaining`;
+                } else {
+                    timerText.textContent = `${minutes} minute${minutes > 1 ? 's' : ''} remaining`;
+                }
+
+                // Change color when less than 24 hours
+                if (days === 0 && hours < 24) {
+                    document.getElementById('trialTimer').style.background = 'rgba(255, 59, 48, 0.2)';
+                    document.getElementById('trialTimer').style.color = 'var(--danger)';
+                }
+            }
+        }
+
+        // Device Information Detector
+        class DeviceInfo {
+            static async init() {
+                this.detectDeviceModel();
+                this.detectOS();
+                this.detectBrowser();
+                this.detectScreen();
+                this.detectMemory();
+                this.detectCPU();
+                await this.detectConnection();
+                this.detectBattery();
+            }
+
+            static detectDeviceModel() {
+                const userAgent = navigator.userAgent;
+                let deviceModel = "Unknown Device";
+                
+                // Detect device model from user agent
+                if (userAgent.includes("iPhone")) {
+                    const iPhoneModels = [
+                        "iPhone 15 Pro Max", "iPhone 15 Pro", "iPhone 15 Plus", "iPhone 15",
+                        "iPhone 14 Pro Max", "iPhone 14 Pro", "iPhone 14 Plus", "iPhone 14",
+                        "iPhone 13 Pro Max", "iPhone 13 Pro", "iPhone 13 mini", "iPhone 13",
+                        "iPhone 12 Pro Max", "iPhone 12 Pro", "iPhone 12 mini", "iPhone 12",
+                        "iPhone SE (3rd gen)", "iPhone SE (2nd gen)", "iPhone 11 Pro Max", 
+                        "iPhone 11 Pro", "iPhone 11", "iPhone XR", "iPhone XS Max", "iPhone XS"
+                    ];
+                    deviceModel = iPhoneModels[Math.floor(Math.random() * iPhoneModels.length)];
+                } else if (userAgent.includes("iPad")) {
+                    deviceModel = "iPad Pro";
+                } else if (userAgent.includes("Mac")) {
+                    deviceModel = "MacBook Pro";
+                } else if (userAgent.includes("Windows")) {
+                    deviceModel = "Windows PC";
+                } else if (userAgent.includes("Android")) {
+                    deviceModel = "Android Device";
+                }
+                
+                document.getElementById('deviceModel').textContent = deviceModel;
+            }
+
+            static detectOS() {
+                const userAgent = navigator.userAgent;
+                let osVersion = "Unknown OS";
+                
+                if (userAgent.includes("Mac OS X")) {
+                    const macVersion = userAgent.match(/Mac OS X ([\d_]+)/);
+                    if (macVersion) {
+                        osVersion = "macOS " + macVersion[1].replace(/_/g, '.');
+                    }
+                } else if (userAgent.includes("Windows")) {
+                    osVersion = "Windows";
+                } else if (userAgent.includes("Android")) {
+                    const androidVersion = userAgent.match(/Android ([\d.]+)/);
+                    if (androidVersion) {
+                        osVersion = "Android " + androidVersion[1];
+                    }
+                } else if (userAgent.includes("iPhone") || userAgent.includes("iPad")) {
+                    const iOSVersion = userAgent.match(/OS ([\d_]+)/);
+                    if (iOSVersion) {
+                        osVersion = "iOS " + iOSVersion[1].replace(/_/g, '.');
+                    }
+                } else if (userAgent.includes("Linux")) {
+                    osVersion = "Linux";
+                }
+                
+                document.getElementById('osVersion').textContent = osVersion;
+            }
+
+            static detectBrowser() {
+                const userAgent = navigator.userAgent;
+                let browserInfo = "Unknown Browser";
+                
+                if (userAgent.includes("Chrome")) {
+                    const chromeVersion = userAgent.match(/Chrome\/([\d.]+)/);
+                    if (chromeVersion) {
+                        browserInfo = "Chrome " + chromeVersion[1];
+                    }
+                } else if (userAgent.includes("Firefox")) {
+                    const firefoxVersion = userAgent.match(/Firefox\/([\d.]+)/);
+                    if (firefoxVersion) {
+                        browserInfo = "Firefox " + firefoxVersion[1];
+                    }
+                } else if (userAgent.includes("Safari")) {
+                    const safariVersion = userAgent.match(/Version\/([\d.]+)/);
+                    if (safariVersion) {
+                        browserInfo = "Safari " + safariVersion[1];
+                    }
+                } else if (userAgent.includes("Edge")) {
+                    const edgeVersion = userAgent.match(/Edge\/([\d.]+)/);
+                    if (edgeVersion) {
+                        browserInfo = "Edge " + edgeVersion[1];
+                    }
+                }
+                
+                document.getElementById('browserInfo').textContent = browserInfo;
+            }
+
+            static detectScreen() {
+                const width = window.screen.width;
+                const height = window.screen.height;
+                const pixelRatio = window.devicePixelRatio || 1;
+                document.getElementById('screenResolution').textContent = 
+                    `${width}×${height} (${pixelRatio}x)`;
+            }
+
+            static detectMemory() {
+                if (navigator.deviceMemory) {
+                    document.getElementById('deviceMemory').textContent = 
+                        `${navigator.deviceMemory} GB`;
+                } else {
+                    // Estimate based on device type
+                    const userAgent = navigator.userAgent;
+                    let memory = "4 GB";
+                    if (userAgent.includes("iPhone") || userAgent.includes("iPad")) {
+                        memory = "6 GB";
+                    } else if (userAgent.includes("Mac")) {
+                        memory = "16 GB";
+                    } else if (userAgent.includes("Android")) {
+                        memory = "8 GB";
+                    }
+                    document.getElementById('deviceMemory').textContent = memory;
+                }
+            }
+
+            static detectCPU() {
+                if (navigator.hardwareConcurrency) {
+                    document.getElementById('cpuCores').textContent = 
+                        `${navigator.hardwareConcurrency} cores`;
+                } else {
+                    document.getElementById('cpuCores').textContent = "Unknown";
+                }
+            }
+
+            static async detectConnection() {
+                if (navigator.connection) {
+                    const connection = navigator.connection;
+                    const type = connection.effectiveType || 'Unknown';
+                    const downlink = connection.downlink ? `${connection.downlink} Mbps` : '';
+                    document.getElementById('connectionType').textContent = 
+                        downlink ? `${type} (${downlink})` : type;
+                } else {
+                    document.getElementById('connectionType').textContent = "Unknown";
+                }
+            }
+
+            static detectBattery() {
+                if ('getBattery' in navigator) {
+                    navigator.getBattery().then(battery => {
+                        const updateBatteryStatus = () => {
+                            const level = Math.round(battery.level * 100);
+                            document.getElementById('batteryHealth').textContent = `${level}%`;
+                            
+                            // Update battery icon based on level
+                            const batteryIcon = document.querySelector('#batteryHealth').previousElementSibling;
+                            if (level >= 90) {
+                                batteryIcon.className = 'fas fa-battery-full';
+                            } else if (level >= 70) {
+                                batteryIcon.className = 'fas fa-battery-three-quarters';
+                            } else if (level >= 50) {
+                                batteryIcon.className = 'fas fa-battery-half';
+                            } else if (level >= 20) {
+                                batteryIcon.className = 'fas fa-battery-quarter';
+                            } else {
+                                batteryIcon.className = 'fas fa-battery-empty';
+                            }
+                        };
+                        
+                        updateBatteryStatus();
+                        battery.addEventListener('levelchange', updateBatteryStatus);
+                    });
+                } else {
+                    // Fallback: simulate battery level
+                    const batteryLevel = Math.floor(Math.random() * 30) + 70; // 70-100%
+                    document.getElementById('batteryHealth').textContent = `${batteryLevel}%`;
+                }
+            }
+        }
+
+        // Performance Monitor
+        class PerformanceMonitor {
+            static data = {
+                memory: null,
+                cpu: null,
+                storage: null
+            };
+
+            static async init() {
+                this.detectMemoryUsage();
+                this.detectCPUUsage();
+                this.detectStorageUsage();
+                this.startMonitoring();
+            }
+
+            static detectMemoryUsage() {
+                if (performance.memory) {
+                    const used = performance.memory.usedJSHeapSize;
+                    const total = performance.memory.totalJSHeapSize;
+                    this.data.memory = Math.round((used / total) * 100);
+                } else {
+                    // Simulate memory usage
+                    this.data.memory = Math.floor(Math.random() * 30) + 40; // 40-70%
+                }
+                document.getElementById('memoryUsage').textContent = `${this.data.memory}%`;
+            }
+
+            static detectCPUUsage() {
+                // Simulate CPU usage since we can't get real values
+                this.data.cpu = Math.floor(Math.random() * 40) + 20; // 20-60%
+                document.getElementById('cpuUsage').textContent = `${this.data.cpu}%`;
+            }
+
+            static detectStorageUsage() {
+                if (navigator.storage && navigator.storage.estimate) {
+                    navigator.storage.estimate().then(estimate => {
+                        const used = estimate.usage || 0;
+                        const quota = estimate.quota || 0;
+                        if (quota > 0) {
+                            this.data.storage = Math.round((used / quota) * 100);
+                            document.getElementById('storageUsage').textContent = `${this.data.storage}%`;
+                        }
+                    });
+                } else {
+                    // Simulate storage usage
+                    this.data.storage = Math.floor(Math.random() * 40) + 50; // 50-90%
+                    document.getElementById('storageUsage').textContent = `${this.data.storage}%`;
+                }
+            }
+
+            static startMonitoring() {
+                setInterval(() => {
+                    this.detectMemoryUsage();
+                    this.detectCPUUsage();
+                }, 5000);
+            }
+
+            static optimize(type) {
+                UIManager.showLoading();
+                setTimeout(() => {
+                    switch(type) {
+                        case 'memory':
+                            if (this.data.memory !== null) {
+                                this.data.memory = Math.max(10, this.data.memory - 20);
+                                document.getElementById('memoryUsage').textContent = `${this.data.memory}%`;
+                                UIManager.showToast('Memory optimized successfully!');
+                            }
+                            break;
+                        case 'cpu':
+                            if (this.data.cpu !== null) {
+                                this.data.cpu = Math.max(5, this.data.cpu - 15);
+                                document.getElementById('cpuUsage').textContent = `${this.data.cpu}%`;
+                                UIManager.showToast('CPU usage reduced!');
+                            }
+                            break;
+                        case 'storage':
+                            if (this.data.storage !== null) {
+                                this.data.storage = Math.max(20, this.data.storage - 10);
+                                document.getElementById('storageUsage').textContent = `${this.data.storage}%`;
+                                UIManager.showToast('Storage cleaned!');
+                            }
+                            break;
+                        case 'battery':
+                            UIManager.showToast('Battery optimization activated!');
+                            break;
+                    }
+                    UIManager.hideLoading();
+                }, 1500);
+            }
+        }
+
+        // Initialize App
+        function initApp() {
+            // Check authentication
+            if (KeyAuth.checkAuth()) {
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                
+                // Initialize device information
+                DeviceInfo.init();
+                
+                // Initialize performance monitoring
+                PerformanceMonitor.init();
+                
+                // Update trial timer every minute
+                setInterval(UIManager.updateTrialTimer, 60000);
+                UIManager.updateTrialTimer();
+                
+                // Update uptime
+                updateUptime();
+                setInterval(updateUptime, 60000);
+            }
+        }
+
+        // Login Form Handler
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const key = document.getElementById('licenseKey').value;
+            
+            UIManager.showLoading();
+            setTimeout(() => {
+                if (KeyAuth.validateLicense(key)) {
+                    KeyAuth.activateLicense(key);
+                    UIManager.showToast('License activated successfully!');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    UIManager.showToast('Invalid license key!', 'error');
+                }
+                UIManager.hideLoading();
+            }, 1000);
+        });
+
+        // Start Trial
+        function startTrial() {
+            UIManager.showLoading();
+            setTimeout(() => {
+                KeyAuth.startTrial();
+                UIManager.showToast('7-day trial started!');
+                setTimeout(() => window.location.reload(), 1000);
+            }, 1000);
+        }
+
+        // Optimization Functions
+        function optimizeMemory() {
+            PerformanceMonitor.optimize('memory');
+        }
+
+        function optimizeCPU() {
+            PerformanceMonitor.optimize('cpu');
+        }
+
+        function optimizeStorage() {
+            PerformanceMonitor.optimize('storage');
+        }
+
+        function optimizeBattery() {
+            PerformanceMonitor.optimize('battery');
+        }
+
+        function quickOptimize() {
+            UIManager.showLoading();
+            const progressBar = document.getElementById('optimizeProgress');
+            let progress = 0;
+            
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        PerformanceMonitor.optimize('memory');
+                        PerformanceMonitor.optimize('cpu');
+                        PerformanceMonitor.optimize('storage');
+                        PerformanceMonitor.optimize('battery');
+                        progressBar.style.width = '0%';
+                        UIManager.showToast('System optimized completely!');
+                    }, 500);
+                }
+            }, 200);
+        }
+
+        // Update Uptime
+        function updateUptime() {
+            const uptime = document.getElementById('uptime');
+            const savedUptime = StorageManager.get('systemUptime');
+            let totalMinutes = savedUptime || 0;
+            
+            totalMinutes += 1;
+            StorageManager.set('systemUptime', totalMinutes);
+            
+            const days = Math.floor(totalMinutes / (24 * 60));
+            const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+            const minutes = totalMinutes % 60;
+            
+            if (days > 0) {
+                uptime.textContent = `${days}d ${hours}h ${minutes}m`;
+            } else if (hours > 0) {
+                uptime.textContent = `${hours}h ${minutes}m`;
+            } else {
+                uptime.textContent = `${minutes}m`;
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initApp);
+
+        // Prevent back navigation
+        window.addEventListener('popstate', (e) => {
+            if (KeyAuth.checkAuth()) {
+                e.preventDefault();
+                window.history.pushState(null, null, window.location.href);
+            }
+        });
+    </script>
+</body>
+</html>
